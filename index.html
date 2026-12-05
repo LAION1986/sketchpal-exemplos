@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SketchPal Exemplos</title>
+<style>
+  :root{
+    --bg:#FFF6E9; --bg2:#FFEDD1; --card:#FFFEF9; --card2:#FFF3D6;
+    --ink:#1C1B17; --muted:#6B675E; --line:#1C1B17; --line-soft:#E8DDC7;
+    --coral:#FF4D2E; --coral-dark:#D93A20; --teal:#0E9A87; --teal-dark:#0B7A6B;
+    --yellow:#FFB81C; --blue:#2B6BFF; --pink:#FF7AA8; --green:#1DB954;
+    --shadow:#1C1B17; --radius:18px;
+    --btn-ink:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#13151F; --bg2:#1A1D2E; --card:#1E2133; --card2:#252842;
+      --ink:#F4F1E8; --muted:#A8A49A; --line:#F4F1E8; --line-soft:#343850;
+      --shadow:#000; --coral:#FF6B4A; --teal:#2DD4BF;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 18px 48px}
+
+  /* HEADER */
+  .top{padding:18px 0 8px}
+  .hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;font-size:24px;font-weight:700;color:var(--coral);transform:rotate(-1.5deg);display:inline-block}
+  h1{font-size:clamp(32px,6vw,54px);line-height:.95;letter-spacing:-.03em;margin:6px 0 12px;font-weight:800}
+  h1 span{color:var(--teal);text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:6px;text-underline-offset:4px}
+  .lead{font-size:17px;color:var(--muted);max-width:620px;margin:0}
+  .lead strong{color:var(--ink)}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:3px 3px 0 var(--shadow)}
+  .pill:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:5px 5px 0 var(--shadow);overflow:hidden}
+  .card.wide{grid-column:1/-1}
+  .card-head{padding:18px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .card-head h2{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+  .card-head p{margin:5px 0 0;color:var(--muted);font-size:14px}
+  .tag{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border:1.5px solid var(--line);border-radius:999px;white-space:nowrap;background:var(--card2)}
+  .card-body{padding:18px 20px 20px}
+
+  /* BUTTONS */
+  .btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:3px 3px 0 var(--shadow)}
+  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+  .btn-primary{background:var(--coral);color:#fff;border-color:var(--line)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-yellow{background:var(--yellow);color:#1C1B17}
+  .btn-ghost{box-shadow:none}
+
+  /* SNAKE */
+  .snake-stage{background:#0E2A1E;border-radius:14px;border:1.5px solid var(--line);padding:10px;position:relative}
+  canvas#snake{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#0B1F16;touch-action:none}
+  .snake-hud{display:flex;gap:10px;margin-top:12px}
+  .stat{flex:1;background:var(--card2);border:1.5px solid var(--line-soft);border-radius:12px;padding:9px 12px;text-align:center}
+  .stat b{display:block;font-size:20px;line-height:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .stat span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .snake-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .dpad{margin:14px auto 0;width:168px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center}
+  .dpad button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;font-size:20px;font-weight:800;box-shadow:2px 2px 0 var(--shadow);display:flex;align-items:center;justify-content:center;min-height:52px}
+  .dpad button:active{background:var(--yellow)}
+  .dpad .empty{visibility:hidden}
+  .snake-msg{text-align:center;font-weight:700;font-size:14px;min-height:22px;margin-top:10px}
+  .keys{font-size:12.5px;color:var(--muted);text-align:center;margin-top:2px}
+  kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;background:var(--card2);border:1px solid var(--line-soft);border-bottom-width:2px;border-radius:6px;padding:2px 6px}
+
+  /* POMODORO */
+  .modes{display:flex;background:var(--card2);border:1.5px solid var(--line-soft);border-radius:999px;padding:4px;gap:4px}
+  .modes button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:800;font-size:13px;padding:9px 6px;color:var(--muted);min-height:40px}
+  .modes button.active{background:var(--ink);color:var(--bg)}
+  .timer-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 2px}
+  .ring-wrap{position:relative;width:210px;height:210px}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:var(--line-soft);stroke-width:10}
+  .ring-fg{fill:none;stroke:var(--coral);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s linear, stroke .3s}
+  .time-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .time-big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:46px;font-weight:700;letter-spacing:-.04em;line-height:1}
+  .time-label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .timer-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+  .cycles{display:flex;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:var(--muted);font-weight:600}
+  .cyc{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line);background:transparent}
+  .cyc.done{background:var(--yellow)}
+
+  /* FIREWORKS */
+  .fw-stage{background:#070B1E;border-radius:14px;border:1.5px solid var(--line);overflow:hidden;position:relative}
+  canvas#fw{width:100%;height:340px;display:block;cursor:crosshair;touch-action:manipulation}
+  .fw-hint{position:absolute;left:12px;bottom:10px;color:rgba(255,255,255,.65);font-size:12px;font-weight:600;pointer-events:none}
+  .fw-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+  /* PRICING */
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .billing{display:flex;background:var(--card2);border:1.5px solid var(--line-soft);border-radius:999px;padding:4px}
+  .billing button{border:0;background:transparent;padding:9px 16px;border-radius:999px;font-weight:800;font-size:13.5px;color:var(--muted);min-height:40px}
+  .billing button.active{background:var(--ink);color:var(--bg)}
+  .save-badge{background:var(--yellow);color:#1C1B17;font-size:11px;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  @media(max-width:700px){.plans{grid-template-columns:1fr}}
+  .plan{border:1.5px solid var(--line-soft);border-radius:16px;padding:20px;background:var(--card);position:relative;display:flex;flex-direction:column}
+  .plan.pop{border-color:var(--line);background:var(--card2);box-shadow:4px 4px 0 var(--shadow)}
+  .pop-label{position:absolute;top:-13px;left:16px;background:var(--coral);color:#fff;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line)}
+  .plan h3{margin:0;font-size:16px}
+  .plan .desc{color:var(--muted);font-size:13.5px;margin:4px 0 14px;min-height:40px}
+  .price{display:flex;align-items:baseline;gap:4px}
+  .price .cur{font-weight:800;font-size:18px}
+  .price .val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1}
+  .price .per{color:var(--muted);font-weight:600;font-size:13px}
+  .plan ul{list-style:none;padding:0;margin:16px 0 18px;display:grid;gap:9px;font-size:14px;flex:1}
+  .plan li{display:flex;gap:9px;align-items:flex-start}
+  .check{width:20px;height:20px;flex:none;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:1px}
+  .plan .btn{width:100%}
+  .plan.selected{outline:3px solid var(--teal);outline-offset:2px}
+  .selected-note{text-align:center;font-weight:700;font-size:14px;margin-top:14px;min-height:22px;color:var(--teal-dark)}
+  @media (prefers-color-scheme: dark){.selected-note{color:var(--teal)}}
+
+  footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer .hand{font-size:22px}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="hand">rabiscado ao vivo, sem copiar e colar ✎</span>
+    <h1>SketchPal: 4 exemplos<br>funcionando <span>agora</span></h1>
+    <p class="lead">Um joguinho, um cartão de preços, um Pomodoro e fogos de artifício — cada um feito só com <strong>HTML, CSS e JavaScript</strong>, rodando direto nesta página. Toque, jogue e teste: é tudo de verdade, não é imagem.</p>
+    <nav class="pills" aria-label="Ir para um exemplo">
+      <a class="pill" href="#cobrinha"><span class="dot" style="background:var(--green)"></span> Cobrinha</a>
+      <a class="pill" href="#pomodoro"><span class="dot" style="background:var(--coral)"></span> Pomodoro</a>
+      <a class="pill" href="#fogos"><span class="dot" style="background:var(--blue)"></span> Fogos de artifício</a>
+      <a class="pill" href="#precos"><span class="dot" style="background:var(--yellow)"></span> Cartão de preços</a>
+    </nav>
+  </header>
+
+  <div class="grid">
+
+    <!-- COBRINHA -->
+    <section class="card" id="cobrinha">
+      <div class="card-head">
+        <div><h2>🐍 Cobrinha</h2><p>Coma as maçãs, cresça e não bata na parede — nem em você.</p></div>
+        <span class="tag">Canvas · Jogo</span>
+      </div>
+      <div class="card-body">
+        <div class="snake-stage"><canvas id="snake" width="400" height="400" aria-label="Área do jogo da cobrinha"></canvas></div>
+        <div class="snake-hud">
+          <div class="stat"><b id="score">0</b><span>Pontos</span></div>
+          <div class="stat"><b id="best">0</b><span>Recorde</span></div>
+          <div class="stat"><b id="speedLbl">1×</b><span>Velocidade</span></div>
+        </div>
+        <div class="snake-msg" id="snakeMsg">Aperte Jogar para começar</div>
+        <div class="snake-controls">
+          <button class="btn btn-primary" id="snakeStart">▶ Jogar</button>
+          <button class="btn" id="snakePause">Pausar</button>
+          <button class="btn btn-ghost" id="snakeReset">Reiniciar</button>
+        </div>
+        <div class="dpad" aria-label="Controles direcionais">
+          <span class="empty"></span><button data-dir="up" aria-label="Para cima">↑</button><span class="empty"></span>
+          <button data-dir="left" aria-label="Para esquerda">←</button><button data-dir="down" aria-label="Para baixo">↓</button><button data-dir="right" aria-label="Para direita">→</button>
+          <span class="empty"></span><span class="empty"></span><span class="empty"></span>
+        </div>
+        <p class="keys">No teclado: <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · a cada 5 maçãs ela acelera</p>
+      </div>
+    </section>
+
+    <!-- POMODORO -->
+    <section class="card" id="pomodoro">
+      <div class="card-head">
+        <div><h2>🍅 Pomodoro</h2><p>25 minutos de foco, 5 de pausa. O clássico, sem complicação.</p></div>
+        <span class="tag">Timer · Foco</span>
+      </div>
+      <div class="card-body">
+        <div class="modes" role="tablist" aria-label="Modo do timer">
+          <button class="active" data-mode="focus">Foco · 25 min</button>
+          <button data-mode="short">Pausa · 5 min</button>
+          <button data-mode="long">Longa · 15 min</button>
+        </div>
+        <div class="timer-wrap">
+          <div class="ring-wrap">
+            <svg width="210" height="210" viewBox="0 0 210 210" aria-hidden="true">
+              <circle class="ring-bg" cx="105" cy="105" r="92"></circle>
+              <circle class="ring-fg" id="ring" cx="105" cy="105" r="92" stroke-dasharray="578" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="time-center">
+              <div class="time-big" id="timeBig">25:00</div>
+              <div class="time-label" id="timeLabel">Pronto para focar</div>
+            </div>
+          </div>
+          <div class="timer-actions">
+            <button class="btn btn-primary" id="pomoStart" style="min-width:130px">▶ Iniciar</button>
+            <button class="btn" id="pomoReset">Reiniciar</button>
+          </div>
+          <div class="cycles"><span>Ciclos de foco hoje:</span><span id="cycDots" style="display:flex;gap:6px"></span><b id="cycCount">0</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOGOS -->
+    <section class="card wide" id="fogos">
+      <div class="card-head">
+        <div><h2>🎆 Fogos de artifício</h2><p>Animação em canvas com física de partículas — gravidade, rastro e explosão.</p></div>
+        <span class="tag">Canvas · Animação</span>
+      </div>
+      <div class="card-body">
+        <div class="fw-stage">
+          <canvas id="fw" width="900" height="340" aria-label="Céu dos fogos de artifício"></canvas>
+          <span class="fw-hint">Clique no céu para lançar um fogo dali →</span>
+        </div>
+        <div class="fw-controls">
+          <button class="btn btn-primary" id="fwLaunch">🎇 Lançar um</button>
+          <button class="btn btn-yellow" id="fwShow">✨ Show automático</button>
+          <button class="btn" id="fwFinale">💥 Grande final</button>
+          <button class="btn btn-ghost" id="fwClear">Limpar céu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREÇOS -->
+    <section class="card wide" id="precos">
+      <div class="card-head">
+        <div><h2>💳 Cartão de preços</h2><p>O componente que todo site precisa — com alternância mensal/anual de verdade.</p></div>
+        <span class="tag">UI · Componente</span>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row">
+          <p style="margin:0;color:var(--muted);font-size:14px">Preços em reais, sem taxa escondida. Cancele quando quiser.</p>
+          <div class="billing" aria-label="Período de cobrança">
+            <button class="active" data-billing="monthly">Mensal</button>
+            <button data-billing="yearly">Anual <span class="save-badge">−20%</span></button>
+          </div>
+        </div>
+        <div class="plans" id="plans"></div>
+        <div class="selected-note" id="selectedNote" aria-live="polite"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <span class="hand">feito num guardanapo digital</span><br>
+    Quatro prévias independentes em HTML/CSS/JS — sem scripts externos, sem nuvem, sem rastreamento. É só abrir e usar.
+  </footer>
+</div>
+
+<script>
+/* ============ COBRINHA ============ */
+(function(){
+  var cv=document.getElementById('snake'), ctx=cv.getContext('2d');
+  var N=20, cell=cv.width/N;
+  var snake, dir, nextDir, food, score, best=0, timer=null, speed, eaten, running=false, paused=false;
+  var scoreEl=document.getElementById('score'), bestEl=document.getElementById('best'),
+      msgEl=document.getElementById('snakeMsg'), speedEl=document.getElementById('speedLbl'),
+      startBtn=document.getElementById('snakeStart');
+
+  function reset(){
+    snake=[{x:9,y:10},{x:8,y:10},{x:7,y:10}]; dir={x:1,y:0}; nextDir=dir;
+    score=0; eaten=0; speed=150; placeFood(); updateHud(); draw();
+  }
+  function placeFood(){
+    do{ food={x:Math.floor(Math.random()*N), y:Math.floor(Math.random()*N)}; }
+    while(snake.some(function(s){return s.x===food.x&&s.y===food.y;}));
+  }
+  function updateHud(){ scoreEl.textContent=score; bestEl.textContent=best; speedEl.textContent=(Math.round((150/speed)*10)/10)+'×'; }
+  function draw(){
+    ctx.fillStyle='#0B1F16'; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle='rgba(255,255,255,.045)'; ctx.lineWidth=1;
+    for(var i=1;i<N;i++){ ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,cv.height);ctx.stroke(); ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(cv.width,i*cell);ctx.stroke(); }
+    // maçã
+    ctx.font=(cell-2)+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🍎', food.x*cell+cell/2, food.y*cell+cell/2+1);
+    snake.forEach(function(s,i){
+      var pad=i===0?1:2;
+      ctx.fillStyle=i===0?'#4ADE80':(i%2?'#22C55E':'#16A34A');
+      ctx.beginPath();
+      var r=6, x=s.x*cell+pad, y=s.y*cell+pad, w=cell-pad*2, h=cell-pad*2;
+      ctx.roundRect(x,y,w,h,r); ctx.fill();
+      if(i===0){ ctx.fillStyle='#0B1F16'; var ex=s.x*cell+cell/2+dir.x*4, ey=s.y*cell+cell/2+dir.y*4;
+        ctx.beginPath();ctx.arc(ex-4,ey-3,2.2,0,7);ctx.arc(ex+4,ey+3,2.2,0,7);ctx.fill(); }
+    });
+    if(!running && !paused){
+      ctx.fillStyle='rgba(4,12,8,.62)'; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle='#fff'; ctx.font='800 26px system-ui,sans-serif'; ctx.fillText('COBRINHA',cv.width/2,cv.height/2-56);
+      ctx.font='600 14px system-ui,sans-serif'; ctx.fillStyle='rgba(255,255,255,.8)';
+      ctx.fillText('aperte Jogar ou use as setas',cv.width/2,cv.height/2-30);
+    }
+  }
+  function step(){
+    dir=nextDir;
+    var head={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||snake.some(function(s){return s.x===head.x&&s.y===head.y;})){ gameOver(); return; }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      score+=10; eaten++; placeFood();
+      if(eaten%5===0 && speed>70){ speed-=14; restartTimer(); }
+      updateHud();
+    } else snake.pop();
+    draw();
+  }
+  function restartTimer(){ if(timer) clearInterval(timer); timer=setInterval(step,speed); }
+  function start(){
+    if(running && !paused) return;
+    if(!running) reset();
+    running=true; paused=false; draw(); restartTimer();
+    msgEl.textContent='Boa! Não bata nas paredes 🐍'; startBtn.textContent='↻ Recomeçar';
+  }
+  function gameOver(){
+    clearInterval(timer); timer=null; running=false; paused=false;
+    if(score>best) best=score; updateHud(); draw();
+    msgEl.textContent='💥 Fim de jogo! Você fez '+score+' pontos.'+(score>=best&&score>0?' Novo recorde! 🏆':'');
+    startBtn.textContent='▶ Jogar de novo';
+  }
+  function setDir(x,y){ if(dir.x===-x&&dir.y===-y) return; if(dir.x===x&&dir.y===y) return; nextDir={x:x,y:y}; if(!running) start(); }
+  startBtn.addEventListener('click',function(){ if(running){ clearInterval(timer); running=false; paused=false; reset(); } start(); });
+  document.getElementById('snakePause').addEventListener('click',function(){
+    if(!running) return;
+    paused=!paused;
+    if(paused){ clearInterval(timer); msgEl.textContent='⏸ Pausado'; this.textContent='Continuar'; }
+    else { restartTimer(); msgEl.textContent='De volta ao jogo!'; this.textContent='Pausar'; }
+  });
+  document.getElementById('snakeReset').addEventListener('click',function(){ clearInterval(timer); running=false; paused=false; reset(); msgEl.textContent='Aperte Jogar para começar'; startBtn.textContent='▶ Jogar'; });
+  document.querySelectorAll('.dpad button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var d=b.getAttribute('data-dir');
+      if(d==='up')setDir(0,-1); if(d==='down')setDir(0,1); if(d==='left')setDir(-1,0); if(d==='right')setDir(1,0);
+    });
+  });
+  document.addEventListener('keydown',function(e){
+    var k=e.key.toLowerCase(), handled=true;
+    if(k==='arrowup'||k==='w')setDir(0,-1); else if(k==='arrowdown'||k==='s')setDir(0,1);
+    else if(k==='arrowleft'||k==='a')setDir(-1,0); else if(k==='arrowright'||k==='d')setDir(1,0); else handled=false;
+    if(handled && running) e.preventDefault();
+  });
+  // swipe no canvas
+  var tx=0,ty=0;
+  cv.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  cv.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)<20&&Math.abs(dy)<20) return;
+    if(Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0); else setDir(0,dy>0?1:-1);
+  },{passive:true});
+  reset();
+})();
+
+/* ============ POMODORO ============ */
+(function(){
+  var MODES={focus:{sec:25*60,label:'Foco',color:'#FF4D2E'},short:{sec:5*60,label:'Pausa curta',color:'#0E9A87'},long:{sec:15*60,label:'Pausa longa',color:'#2B6BFF'}};
+  var mode='focus', total=MODES.focus.sec, left=total, timer=null, endAt=0, cycles=0;
+  var big=document.getElementById('timeBig'), lbl=document.getElementById('timeLabel'),
+      ring=document.getElementById('ring'), startBtn=document.getElementById('pomoStart'),
+      dots=document.getElementById('cycDots'), cycCount=document.getElementById('cycCount');
+  var CIRC=578;
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+  function renderDots(){ dots.innerHTML=''; for(var i=0;i<4;i++){var s=document.createElement('span');s.className='cyc'+(i<(cycles%4||(cycles>0&&cycles%4===0?4:0))?' done':'');dots.appendChild(s);} cycCount.textContent=cycles; }
+  function render(){
+    big.textContent=fmt(left);
+    ring.style.strokeDashoffset=String(CIRC*(1-left/total));
+    ring.style.stroke=MODES[mode].color;
+    document.title= timer? fmt(left)+' · '+MODES[mode].label+' — SketchPal' : 'SketchPal Exemplos';
+  }
+  function beep(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      var ac=new AC(), t=ac.currentTime;
+      [880,880,1318].forEach(function(f,i){
+        var o=ac.createOscillator(), g=ac.createGain();
+        o.frequency.value=f; o.type='sine'; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(.0001,t+i*.22); g.gain.exponentialRampToValueAtTime(.25,t+i*.22+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.22+.2);
+        o.start(t+i*.22); o.stop(t+i*.22+.22);
+      });
+    }catch(e){}
+  }
+  function stop(){ if(timer)clearInterval(timer); timer=null; startBtn.textContent='▶ Iniciar'; }
+  function finish(){
+    stop(); left=0; render(); beep();
+    if(mode==='focus'){ cycles++; renderDots(); lbl.textContent='Ciclo completo! Hora da pausa ☕'; setMode(cycles%4===0?'long':'short',true); }
+    else { lbl.textContent='Pausa acabou! Bora focar de novo 💪'; setMode('focus',true); }
+  }
+  function tick(){ left=Math.max(0,Math.round((endAt-Date.now())/1000)); render(); if(left<=0) finish(); }
+  function setMode(m,keepLabel){
+    stop(); mode=m; total=MODES[m].sec; left=total;
+    document.querySelectorAll('.modes button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===m);});
+    if(!keepLabel) lbl.textContent = m==='focus'?'Pronto para focar':'Pronto para descansar';
+    render();
+  }
+  document.querySelectorAll('.modes button').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-mode')); }); });
+  startBtn.addEventListener('click',function(){
+    if(timer){ stop(); lbl.textContent='Pausado'; return; }
+    if(left<=0) left=total;
+    endAt=Date.now()+left*1000; timer=setInterval(tick,250); tick();
+    startBtn.textContent='⏸ Pausar'; lbl.textContent=MODES[mode].label+' em andamento…';
+  });
+  document.getElementById('pomoReset').addEventListener('click',function(){ setMode(mode); });
+  renderDots(); render();
+})();
+
+/* ============ FOGOS ============ */
+(function(){
+  var cv=document.getElementById('fw'), ctx=cv.getContext('2d');
+  var rockets=[], parts=[], autoTimer=null, raf=null;
+  var COLORS=['#FF4D2E','#FFB81C','#2DD4BF','#FF7AA8','#7DD3FC','#A3E635','#FACC15','#F472B6'];
+  function stars(){ ctx.fillStyle='#070B1E'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle='rgba(255,255,255,.55)';
+    for(var i=0;i<70;i++){ var x=(i*137)%cv.width, y=(i*89)%200; ctx.fillRect(x,y,1.6,1.6); } }
+  function launch(x){
+    rockets.push({x:(x!=null?x:80+Math.random()*(cv.width-160)), y:cv.height, vy:-(9.5+Math.random()*3.5), vx:(Math.random()-.5)*1.4, target:60+Math.random()*120, color:COLORS[Math.floor(Math.random()*COLORS.length)]});
+    ensureLoop();
+  }
+  function explode(r){
+    var n=70+Math.floor(Math.random()*40);
+    for(var i=0;i<n;i++){ var a=(Math.PI*2*i)/n, sp=1.5+Math.random()*4.2;
+      parts.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:.008+Math.random()*.012,color:Math.random()<.25?'#FFFFFF':r.color,size:1.6+Math.random()*1.8});
+    }
+  }
+  function loop(){
+    ctx.fillStyle='rgba(7,11,30,.22)'; ctx.fillRect(0,0,cv.width,cv.height);
+    rockets=rockets.filter(function(r){
+      r.x+=r.vx; r.y+=r.vy; r.vy+=.12;
+      ctx.fillStyle=r.color; ctx.beginPath(); ctx.arc(r.x,r.y,3,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,200,80,.8)'; ctx.fillRect(r.x-1,r.y+4,2,10);
+      if(r.vy>=0||r.y<=r.target){ explode(r); return false; } return true;
+    });
+    parts=parts.filter(function(p){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.045; p.vx*=.985; p.vy*=.985; p.life-=p.decay;
+      if(p.life<=0) return false;
+      ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,7); ctx.fill(); ctx.globalAlpha=1;
+      return true;
+    });
+    if(rockets.length||parts.length) raf=requestAnimationFrame(loop);
+    else { raf=null; stars(); }
+  }
+  function ensureLoop(){ if(!raf) raf=requestAnimationFrame(loop); }
+  cv.addEventListener('click',function(e){
+    var rect=cv.getBoundingClientRect();
+    launch((e.clientX-rect.left)*(cv.width/rect.width));
+  });
+  document.getElementById('fwLaunch').addEventListener('click',function(){ launch(); });
+  document.getElementById('fwFinale').addEventListener('click',function(){ for(var i=0;i<10;i++)(function(i){ setTimeout(function(){launch();},i*140); })(i); });
+  var showBtn=document.getElementById('fwShow');
+  showBtn.addEventListener('click',function(){
+    if(autoTimer){ clearInterval(autoTimer); autoTimer=null; showBtn.textContent='✨ Show automático'; return; }
+    launch(); autoTimer=setInterval(launch,750); showBtn.textContent='⏹ Parar show';
+  });
+  document.getElementById('fwClear').addEventListener('click',function(){ rockets=[]; parts=[]; if(autoTimer){clearInterval(autoTimer);autoTimer=null;showBtn.textContent='✨ Show automático';} stars(); });
+  stars();
+  // abertura: dois fogos de boas-vindas (respeita reduced motion)
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(function(){launch(cv.width*.3);},400); setTimeout(function(){launch(cv.width*.68);},750); }
+})();
+
+/* ============ PREÇOS ============ */
+(function(){
+  var PLANS=[
+    {name:'Começo', desc:'Para testar uma ideia no fim de semana, sem compromisso.', monthly:0, yearly:0,
+     feats:['3 projetos ativos','Prévias ilimitadas no aparelho','Componentes básicos','Sem cartão de crédito'], cta:'Começar grátis'},
+    {name:'Pro', desc:'Para quem prototipa toda semana e quer o kit completo.', monthly:29, yearly:23, pop:true,
+     feats:['Projetos ilimitados','Todos os componentes e jogos','Exportar HTML com 1 toque','Temas e fontes extras','Suporte por e-mail'], cta:'Assinar o Pro'},
+    {name:'Equipe', desc:'Para amigos e times pequenos rabiscando juntos.', monthly:79, yearly:63,
+     feats:['Tudo do Pro','5 lugares incluídos','Pastas compartilhadas','Histórico de versões','Suporte prioritário'], cta:'Montar equipe'}
+  ];
+  var billing='monthly', selected=-1;
+  var wrap=document.getElementById('plans'), note=document.getElementById('selectedNote');
+  function render(){
+    wrap.innerHTML='';
+    PLANS.forEach(function(p,i){
+      var price=billing==='monthly'?p.monthly:p.yearly;
+      var div=document.createElement('article'); div.className='plan'+(p.pop?' pop':'')+(selected===i?' selected':'');
+      div.innerHTML=(p.pop?'<span class="pop-label">Mais popular</span>':'')+
+        '<h3>'+p.name+'</h3><p class="desc">'+p.desc+'</p>'+
+        '<div class="price"><span class="cur">R$</span><span class="val">'+price+'</span><span class="per">/mês'+(billing==='yearly'&&price>0?', cobrado por ano':'')+'</span></div>'+
+        '<ul>'+p.feats.map(function(f){return '<li><span class="check">✓</span><span>'+f+'</span></li>';}).join('')+'</ul>';
+      var btn=document.createElement('button'); btn.className='btn '+(p.pop?'btn-primary':''); btn.textContent= selected===i?'✓ Plano escolhido':p.cta;
+      btn.addEventListener('click',function(){
+        selected=i; render();
+        note.textContent = price===0 ? '🎉 Plano Começo ativado — é grátis, pode ir criando!' :
+          'Você escolheu o '+p.name+' por R$ '+price+'/mês ('+(billing==='monthly'?'mensal':'anual, −20%')+'). Boa escolha!';
+      });
+      div.appendChild(btn); wrap.appendChild(div);
+    });
+  }
+  document.querySelectorAll('.billing button').forEach(function(b){
+    b.addEventListener('click',function(){
+      billing=b.getAttribute('data-billing');
+      document.querySelectorAll('.billing button').forEach(function(x){x.classList.toggle('active',x===b);});
+      render();
+      note.textContent = billing==='yearly' ? 'Cobrança anual ativada: 20% de desconto em todos os planos pagos.' : '';
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>
